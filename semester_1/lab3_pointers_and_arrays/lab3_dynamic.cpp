@@ -1,82 +1,90 @@
-//В одномерном массиве, состоящем из $n$ целых элементов, найти самую длинную цепочку подряд стоящих элементов, которая является _палиндромом_. 
-//В такой цепочке первое число равно последнему числу, второе – предпоследнему и т.д.
 #include <iostream>
 #include <random>
 
-void fill_list (int* list, int length) {
-    int mode;
-    std::cout << "Enter 1 for manual entry and 2 for random:" << std::endl;
-    std::cin >> mode;
-
+void fill_array(int* arr, int n, int mode) {
     if (mode == 1) {
-        for (int i = 0; i < length; i++) {
-            std::cin >> list[i];
+        std::cout << "Enter " << n << " elements:\n";
+        for (int i = 0; i < n; i++) {
+            std::cin >> arr[i];
         }
-    } else if (mode == 2) {
-        int min, max;
-        std::cout << "Enter diaposone per space :" << std::endl;
-        std::cin >> min >> max;
+    } else {
+        int min_val, max_val;
+        std::cout << "Enter random range (min max): ";
+        std::cin >> min_val >> max_val;
 
-        if (min > max) std::swap (min, max);
+        if (min_val > max_val) {
+            int temp = min_val;
+            min_val = max_val;
+            max_val = temp;
+        }
 
         std::random_device rd;
         std::mt19937 gen(rd());
-        std::uniform_int_distribution<int> dist(min, max);
+        std::uniform_int_distribution<int> dist(min_val, max_val);
 
-        for (int i = 0; i < length; i++) {
-            list[i] = dist(gen);
+        for (int i = 0; i < n; i++) {
+            arr[i] = dist(gen);
         }
-    } else {
-        std::cout << "Invalid mode!!!\n";
     }
 }
 
-int get_max_polindrom_length(int* list, int length) {
-    for (int temp_length = length; temp_length > 1; temp_length--) {
-
-        bool is_polindrom = true;
-        for (int i = 0; i < temp_length / 2; i++) {
-            if (list[i] != list[temp_length-1-i]) {
-                is_polindrom = false;
-                break;
-            }
-        }
-
-        if (is_polindrom) return temp_length;
+void print_array(const int* arr, int n) {
+    for (int i = 0; i < n; i++) {
+        std::cout << arr[i] << " ";
     }
-
-    return 1;
+    std::cout << "\n";
 }
 
-// solve task with usage of
-// static arrays
 int main() {
-    int length;
-    std::cout << "enter array length: " << std::flush;
-    std::cin >> length;
+    int n;
+    std::cout << "Enter array length: ";
+    std::cin >> n;
 
-    if (length < 0) {
-        std::cout << "Invalid length\n";
+    if (n <= 0) {
+        std::cout << "Error: array length must be positive\n";
         return 1;
     }
 
-    int* list = new int[length];
+    int mode;
+    std::cout << "Enter 1 for manual input or 2 for random: ";
+    std::cin >> mode;
 
-    fill_list(list, length);
+    if (mode != 1 && mode != 2) {
+        std::cout << "Error: invalid input mode\n";
+        return 1;
+    }
 
-    int max_ind = 0;
-    int max_length = 0;
-    for (int i = 0; i < length; i++) {
-        int curr_length = get_max_polindrom_length(&list[i], length - i);
+    int* arr = new int[n];
+    fill_array(arr, n, mode);
 
-        if (curr_length > max_length) {
-            max_length = curr_length;
-            max_ind = i;
+    std::cout << "Original array:\n";
+    print_array(arr, n);
+
+    int a, b;
+    std::cout << "Enter segment [a, b]: ";
+    std::cin >> a >> b;
+
+    if (a > b) {
+        std::cout << "Error: invalid segment (a must be <= b)\n";
+        delete[] arr;
+        return 1;
+    }
+
+    int pos = 0;
+    for (int i = 0; i < n; i++) {
+        if (arr[i] < a || arr[i] > b) {
+            int temp = arr[i];
+            for (int j = i; j > pos; j--) {
+                arr[j] = arr[j - 1];
+            }
+            arr[pos] = temp;
+            pos++;
         }
     }
 
-    std::cout << "max ind: " << max_ind << " max length: " << max_length << std::endl;
+    std::cout << "Transformed array:\n";
+    print_array(arr, n);
 
-    delete[] list;
+    delete[] arr;
     return 0;
 }
