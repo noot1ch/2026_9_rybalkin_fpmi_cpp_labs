@@ -8,10 +8,10 @@ class ForwardList {
 
 private:
     struct Node {
-        int32_t value_;
-        Node* next_;
+        int32_t value;
+        Node* next;
 
-        explicit Node(int value) : value_(value), next_(nullptr) {
+        explicit Node(int val) : value(val), next(nullptr) {
         }
     };
 
@@ -23,12 +23,12 @@ private:
         using pointer = value_type*;
         using reference = value_type&;
 
-        explicit ForwardListIterator(Node* position) : position_(position) {
+        explicit ForwardListIterator(Node* pos) : position(pos) {
         }
 
         ForwardListIterator& operator++() {  // prefix
-            if (position_ != nullptr) {
-                position_ = position_->next_;
+            if (position != nullptr) {
+                position = position->next;
             }
             return *this;
         }
@@ -40,7 +40,7 @@ private:
         }
 
         bool operator==(const ForwardListIterator& other) const {
-            // your code goes here
+            return position == other.position;
         }
 
         bool operator!=(const ForwardListIterator& other) const {
@@ -48,15 +48,16 @@ private:
         }
 
         reference operator*() const {
-            return position_->value_;
+            return position->value;
         }
 
         pointer operator->() {
-            return &position_->value_;
+            return &position->value;
         }
 
     private:
-        Node* position_;
+        friend class ForwardList;
+        Node* position;
     };
 
 public:
@@ -148,5 +149,6 @@ public:
                      ConstIterator /*last*/);
 
 private:
-    // your code goes here
+    Node* head;
+    size_t size;
 };
