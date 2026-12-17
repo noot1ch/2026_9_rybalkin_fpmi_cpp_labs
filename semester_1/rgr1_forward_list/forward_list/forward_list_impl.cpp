@@ -185,8 +185,7 @@ void ForwardList::SpliceAfter(ConstIterator pos, ForwardList& other, ConstIterat
     }
 }
 
-void ForwardList::SpliceAfter(ConstIterator pos, ForwardList& other, ConstIterator first,
-                              ConstIterator last) {
+void ForwardList::SpliceAfter(ConstIterator pos, ForwardList& other, ConstIterator first, ConstIterator last) {
     if (pos.position == nullptr || first.position == nullptr) {
         return;
     }
